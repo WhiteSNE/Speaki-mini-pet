@@ -1,3 +1,53 @@
-🐾 Speaki Desktop Pet (Electron Edition)Speaki adalah aplikasi desktop pet interaktif berbasis Electron.js. Karakter ini dirancang untuk menemani pengguna di desktop dengan animasi yang halus, efek suara yang dinamis, serta fungsionalitas praktis sebagai peluncur aplikasi (shortcut launcher).✨ Fitur UtamaAnimasi Sprite Presisi: Menggunakan teknik grid $4 \times 4$ dengan sistem anti-bleeding (offset 1px) untuk memastikan transisi bingkai tetap tajam dan bersih.Sistem Suara Terintegrasi (SFX): Efek suara yang tersinkronisasi secara otomatis dengan status pet:Walking: Suara langkah kaki berulang (loop).Idle: Suara napas/tenang (loop).Dragging: Efek suara "yapping" saat pet diangkat.Tapped: Kombinasi suara unik saat pet diklik.Shortcut Launcher: Jalankan hingga 4 aplikasi favorit (misalnya: Chrome, VS Code, Game) langsung melalui menu interaktif pet.Interaksi Mouse Dinamis:Drag & Drop: Pindahkan pet ke posisi mana pun di layar.Click-Through: Area transparan di sekitar pet tidak akan menghalangi klik pada jendela di belakangnya.Pengaturan Lanjut:Autostart: Opsi menjalankan aplikasi secara otomatis saat Windows dimulai.Global Mute: Mematikan semua suara pet melalui satu tombol centang.Auto-Chatter: Pet akan memunculkan balon kata secara acak dengan berbagai pesan menarik.🛠️ Instalasi & PersiapanPrasyaratNode.js (Versi LTS sangat direkomendasikan).npm (Bawaan dari instalasi Node.js).Langkah-langkahUnduh atau simpan semua file proyek ke dalam satu folder.Buka terminal atau Command Prompt di folder tersebut.Instal dependensi Electron:Bashnpm install electron --save-dev
-Pastikan file gambar aset Anda bernama speaki.png berada di folder yang sama.🚀 Cara MenjalankanGunakan perintah berikut untuk memulai aplikasi:Bashnpm start
-🎨 Konfigurasi Sprite SheetAplikasi ini menggunakan perhitungan manual pada style.css untuk mengakomodasi gambar aset berukuran $808 \times 808 \text{ px}$.BarisAksiFramePerhitungan PosisiSFXRow 1Walking3$0, -201, -403 \text{ px}$coayo-1Row 2Tapped2$0, -201 \text{ px}$ (Y: $-201$)aauh + sepikipRow 3Idle4$0, -201, -403, -605 \text{ px}$coayo-2Row 4Dragging1Statis (Y: $-605$)speaki-yapping📂 Struktur File Utamamain.js: Mengelola Main Process, transparansi jendela, penguncian level zoom, dan kebijakan autoplay audio. Resolusi jendela diatur pada $400 \times 550 \text{ px}$ agar menu tidak terpotong.index.html: Mengelola logika Renderer, manajemen status audio (Mute/Play), serta penyimpanan data shortcut di localStorage.style.css: Berisi seluruh rangkaian animasi @keyframes dan desain UI untuk menu pengaturan yang responsif.package.json: File manifest untuk mendefinisikan skrip jalannya aplikasi.📝 Detail Teknis PentingCatatan Autoplay:Di dalam main.js, properti autoplayPolicy: 'no-user-gesture-required' diaktifkan agar SFX pet dapat berbunyi segera setelah aplikasi dibuka tanpa memerlukan interaksi klik pertama dari pengguna.Anti-Bleeding:Jendela aplikasi menggunakan setZoomLevel(0) untuk mencegah perubahan skala otomatis Windows yang dapat merusak tampilan piksel sprite.📦 Tahap Akhir: Membuat Executable (.exe)Untuk membungkus aplikasi ini menjadi file mandiri, Anda disarankan menggunakan electron-packager atau electron-builder.Instal packager: npm install electron-packager --save-devJalankan build: npx electron-packager . SpeakiPet --platform=win32 --arch=x64
+# 🐾 Speaki Desktop Pet (Electron Edition)
+
+**Speaki** adalah aplikasi desktop pet interaktif berbasis **Electron.js**.  
+Dirancang untuk menemani pengguna di desktop dengan animasi halus, efek suara dinamis, serta fungsionalitas praktis sebagai **shortcut launcher aplikasi favorit**.
+
+---
+
+## ✨ Fitur Utama
+
+### 🎞️ Animasi Sprite Presisi
+Speaki menggunakan sprite sheet **4 × 4 grid** dan teknik **anti-bleeding offset 1px** untuk memastikan setiap frame tetap tajam dan bersih saat transisi.
+
+### 🔊 Sistem Suara Terintegrasi (SFX)
+Efek suara otomatis terpicu berdasarkan status pet:
+
+- **Walking**: Suara langkah kaki berulang (loop)
+- **Idle**: Suara napas / santai (loop)
+- **Dragging**: Efek suara *yapping* saat pet diangkat
+- **Tapped**: Kombinasi suara unik saat pet diklik
+
+### 🚀 Shortcut Launcher
+Pet dapat menjalankan hingga **4 aplikasi favorit**, misalnya:
+- Chrome
+- VS Code
+- Game
+
+Langsung melalui menu interaktif pet.
+
+### 🖱️ Interaksi Mouse Dinamis
+- **Drag & Drop**: Pindahkan pet ke posisi mana pun di layar  
+- **Click-Through**: Area transparan sekitar pet tidak menghalangi klik pada jendela di belakangnya
+
+### ⚙️ Pengaturan Lanjut
+- **Autostart**: Jalankan aplikasi saat Windows mulai  
+- **Global Mute**: Mematikan seluruh suara dengan satu centang  
+- **Auto-Chatter**: Balon kata muncul acak dengan pesan menarik
+
+---
+
+## 🛠️ Instalasi & Persiapan
+
+### 📌 Prasyarat
+- Node.js (LTS direkomendasikan)
+- npm (biasanya sudah terinstal bersama Node.js)
+
+### 🧩 Cara Menginstal
+1. **Clone atau simpan semua file proyek** ke dalam satu folder.
+2. Buka **Terminal / Command Prompt** di folder tersebut.
+3. Instal dependensi Electron:
+
+```bash
+npm install electron --save-dev
+
