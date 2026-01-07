@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="container">
+      <div id="speech-bubble" class="hidden">
+        <p id="message"></p>
+      </div>
+
+      <div id="action-menu" class="hidden">
+        <div id="menu-view">
+          <p class="menu-title">Mau ngapain hari ini?</p>
+          <div id="button-grid" class="button-grid"></div>
+          <button class="settings-btn" onclick="toggleSettings()">
+            ⚙️ Settings
+          </button>
+        </div>
+
+        <div id="settings-view" class="hidden">
+          <p class="menu-title">⚙️ Pengaturan Pet</p>
+          <div id="inputs-container"></div>
+
+          <div class="settings-options">
+            <label>
+              <input type="checkbox" id="autostart-checkbox" /> 🚀 Jalankan saat
+              Startup
+            </label>
+            <label>
+              <input type="checkbox" id="mute-checkbox" /> 🔇 Matikan Suara
+              (Mute)
+            </label>
+          </div>
+
+          <button class="save-btn" onclick="saveSettings()">
+            Simpan & Balik
+          </button>
+        </div>
+      </div>
+
+      <div id="pet" class="idle"></div>
+    </div>
+
+    <script>
+      const { ipcRenderer } = require("electron");
+      const pet = document.getElementById("pet");
+      const menu = document.getElementById("action-menu");
+      const menuView = document.getElementById("menu-view");
+      const settingsView = document.getElementById("settings-view");
+      const bubble = document.getElementById("speech-bubble");
+      const message = document.getElementById("message");
+      const buttonGrid = document.getElementById("button-grid");
+      const inputsContainer = document.getElementById("inputs-container");
+      const autostartCheckbox = document.getElementById("autostart-checkbox");
+      const muteCheckbox = document.getElementById("mute-checkbox");
+
+      let isDragging = false;
+      let isWalking = true;
+      let startX, startY;
+      let currentX = window.screenX;
+      let currentY = window.screenY;
+
+      // --- 1. Inisialisasi Koleksi SFX ---
+      const sfx = {
+        walk: new Audio("https://www.myinstants.com/media/sounds/coayo-1.mp3"),
+        idle: new Audio("https://www.myinstants.com/media/sounds/coayo-2.mp3"),
+        drag: new Audio(
+          "https://www.myinstants.com/media/sounds/speaki-yapping.mp3"
+        ),
+        tap1: new Audio("https://www.myinstants.com/media/sounds/aauh.mp3"),
+        tap2: new Audio("https://www.myinstants.com/media/sounds/sepikip.mp3"),
+      };
+
+      // Pengaturan awal (Looping & Volume)
+      sfx.walk.loop = true;
+      sfx.idle.loop = true;
+      sfx.drag.loop = true;
+      sfx.walk.volume = 0.5;
+      sfx.idle.volume = 0.4;
+      sfx.drag.volume = 0.6;
+
+      // --- 2. Logika Mute ---
+      let isMuted = JSON.parse(localStorage.getItem("muteEnabled")) || false;
+
+      function applyMute() {
+        Object.values(sfx).forEach((audio) => {
+          audio.muted = isMuted;
+        });
+      }
+
+      // --- 3. Logika Status Animasi & Suara ---
+      function setPetState(state) {
+        const states = ["walking", "idle", "drag", "tapped"];
+        states.forEach((s) => pet.classList.remove(s));
+        pet.classList.add(state);
+
+        // Reset suara looping
+        sfx.walk.pause();
+        sfx.idle.pause();
+        sfx.drag.pause();
+
+        // Putar suara sesuai status (Hanya jika tidak sedang di-mute secara manual jika diperlukan)
+        if (state === "walking") {
+          sfx.walk.play().catch(() => {});
+        } else if (state === "idle") {
+          sfx.idle.play().catch(() => {});
+        } else if (state === "drag") {
+          sfx.drag.play().catch(() => {});
+        } else if (state === "tapped") {
+          sfx.tap1.currentTime = 0;
+          sfx.tap2.currentTime = 0;
+          sfx.tap1.play();
+          setTimeout(() => sfx.tap2.play(), 100);
+        }
+      }
+
+      // --- 4. Click-Through Manager ---
+      window.addEventListener("mousemove", (event) => {
+        const isOverPet = event.target === pet;
+        const isOverMenu =
+          !menu.classList.contains("hidden") && menu.contains(event.target);
+        const isOverBubble =
+          !bubble.classList.contains("hidden") && bubble.contains(event.target);
+
+        ipcRenderer.send(
+          "set-ignore-mouse",
+          !(isOverPet || isOverMenu || isOverBubble),
+          { forward: true }
+        );
+      });
+
+      // --- 5. Storage & Rendering ---
+      let shortcuts = JSON.parse(localStorage.getItem("myShortcuts")) || [
+        { name: "Note", path: "notepad.exe" },
+        { name: "Calc", path: "calc.exe" },
+        { name: "Browser", path: "chrome.exe" },
+        { name: "Cmd", path: "cmd.exe" },
+      ];
+
+      function renderButtons() {
+        buttonGrid.innerHTML = "";
+        shortcuts.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.innerText = item.name;
+          btn.onclick = () => {
+            ipcRenderer.send("launch-app", item.path);
+            menu.classList.add("hidden");
+          };
+          buttonGrid.appendChild(btn);
+        });
+      }
+
+      function renderInputs() {
+        inputsContainer.innerHTML = "";
+        shortcuts.forEach((item, index) => {
+          const group = document.createElement("div");
+          group.className = "input-group";
+          // Input pertama untuk Nama, Input kedua untuk Path
+          group.innerHTML = `
+      <input type="text" placeholder="Nama" value="${item.name}" id="name-${index}">
+      <input type="text" placeholder="C:/path/ke/aplikasi.exe" value="${item.path}" id="path-${index}">
+    `;
+          inputsContainer.appendChild(group);
+        });
+      }
+
+      function toggleSettings() {
+        menuView.style.display = "none";
+        settingsView.classList.remove("hidden");
+        renderInputs();
+      }
+
+      function saveSettings() {
+        // Simpan semua data dari input
+        for (let i = 0; i < 4; i++) {
+          shortcuts[i].name = document.getElementById(`name-${i}`).value;
+          shortcuts[i].path = document.getElementById(`path-${i}`).value;
+        }
+        
+        localStorage.setItem("myShortcuts", JSON.stringify(shortcuts));
+        localStorage.setItem("autostartEnabled", JSON.stringify(autostartCheckbox.checked));
+        localStorage.setItem("muteEnabled", JSON.stringify(muteCheckbox.checked));
+        
+        // Kirim perintah ke Electron
+        ipcRenderer.send("toggle-autostart", autostartCheckbox.checked);
+        applyMute();
+
+        // Kembali ke menu utama
+        settingsView.classList.add("hidden");
+        menuView.style.display = "block";
+        renderButtons();
+      }
+
+      // --- 6. Chatter & Movement ---
+      const quotes = [
+        "Lagi apa?",
+        "Semangat!",
+        "Hehe!",
+        "Minum air!",
+        "Istirahat yuk.",
+      ];
+      function startChatter() {
+        if (menu.classList.contains("hidden") && Math.random() > 0.6) {
+          message.innerText = quotes[Math.floor(Math.random() * quotes.length)];
+          bubble.classList.remove("hidden");
+          setTimeout(() => bubble.classList.add("hidden"), 4000);
+        }
+        setTimeout(startChatter, 15000);
+      }
+
+      function moveRandomly() {
+        if (isDragging || !isWalking || !menu.classList.contains("hidden")) {
+          setTimeout(moveRandomly, 2000);
+          return;
+        }
+        setPetState("walking");
+        const targetX = Math.floor(
+          Math.random() * (window.screen.availWidth - 200)
+        );
+        const targetY = Math.floor(
+          Math.random() * (window.screen.availHeight - 200)
+        );
+        pet.style.transform = targetX > currentX ? "scaleX(1)" : "scaleX(-1)";
+
+        const steps = 150;
+        let stepX = (targetX - currentX) / steps;
+        let stepY = (targetY - currentY) / steps;
+        let count = 0;
+
+        const slide = setInterval(() => {
+          if (
+            isDragging ||
+            count >= steps ||
+            !menu.classList.contains("hidden")
+          ) {
+            clearInterval(slide);
+            if (!isDragging) setPetState("idle");
+            setTimeout(moveRandomly, 4000);
+            return;
+          }
+          currentX += stepX;
+          currentY += stepY;
+          ipcRenderer.send("move-pet", { x: currentX, y: currentY });
+          count++;
+        }, 30);
+      }
+
+      // --- 7. Mouse Events ---
+      pet.onmousedown = (e) => {
+        isDragging = true;
+        isWalking = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        setPetState("drag");
+      };
+
+      window.onmousemove = (e) => {
+        if (isDragging) {
+          currentX = e.screenX - startX;
+          currentY = e.screenY - startY;
+          ipcRenderer.send("move-pet", { x: currentX, y: currentY });
+          menu.classList.add("hidden");
+        }
+      };
+
+      window.onmouseup = (e) => {
+        if (
+          isDragging &&
+          Math.abs(e.movementX) < 5 &&
+          Math.abs(e.movementY) < 5
+        ) {
+          setPetState("tapped");
+          menu.classList.toggle("hidden");
+          settingsView.classList.add("hidden");
+          menuView.style.display = "block";
+          setTimeout(() => {
+            if (!isDragging) setPetState("idle");
+          }, 2000);
+        } else {
+          if (isDragging) setPetState("idle");
+        }
+        isDragging = false;
+        isWalking = true;
+      };
+
+      // Inisialisasi awal saat aplikasi dibuka
+      autostartCheckbox.checked =
+        JSON.parse(localStorage.getItem("autostartEnabled")) || false;
+      muteCheckbox.checked = isMuted;
+      applyMute(); // Terapkan status mute (nyala/mati)
+
+      renderButtons();
+      setPetState("idle");
+      setTimeout(moveRandomly, 5000);
+      setTimeout(startChatter, 10000);
+    </script>
+  </body>
+</html>

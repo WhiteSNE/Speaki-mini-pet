@@ -1,0 +1,223 @@
+/* --- 1. DASAR LAYOUT & RESET --- */
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  user-select: none;
+  will-change: background-position;
+}
+
+#container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+  padding-bottom: 20px;
+  box-sizing: border-box;
+}
+
+/* --- 2. GAYA PET (SPRITE ENGINE) --- */
+#pet {
+  width: 200px;
+  height: 200px;
+  background-image: url("speaki.png");
+  background-repeat: no-repeat;
+  background-size: 808px 808px; /* Ukuran sesuai offset manual Anda */
+  
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  
+  transform: translateZ(0);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* --- 3. ANIMASI SPRITE (MANUAL OFFSET) --- */
+.walking { animation: walk 0.8s steps(1, end) infinite; }
+@keyframes walk {
+  0%, 100% { background-position: 1px 1px; }
+  33%      { background-position: -201px 1px; }
+  66%      { background-position: -403px 1px; }
+}
+
+.tapped { animation: tap 0.6s steps(1, end) infinite; }
+@keyframes tap {
+  0%, 100% { background-position: 1px -201px; }
+  50%      { background-position: -201px -201px; }
+}
+
+.idle { animation: idle 1.5s steps(1, end) infinite; }
+@keyframes idle {
+  0%, 100% { background-position: 1px -403px; }
+  25%      { background-position: -201px -403px; }
+  50%      { background-position: -403px -403px; }
+  75%      { background-position: -605px -403px; }
+}
+
+.drag { background-position: 1px -605px; }
+
+/* --- 4. UI COMPONENTS (MENU & BUBBLE) --- */
+#speech-bubble,
+#action-menu {
+  position: absolute;
+  bottom: 220px; /* Di atas kepala sprite 200px */
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+  animation: fadeIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#speech-bubble {
+  border: 2px solid #333;
+  padding: 10px 15px;
+  min-width: 120px;
+  text-align: center;
+  font-size: 13px;
+}
+
+#speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 10px 10px 0;
+  border-style: solid;
+  border-color: #333 transparent;
+}
+
+#action-menu {
+  border: 2px solid #4a90e2;
+  padding: 12px; /* Dikurangi agar lebih ringkas */
+  width: 260px; /* Diperlebar sedikit agar input path lega */
+  bottom: 210px; /* Posisi di atas kepala pet */
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-title {
+  margin: 0 0 10px 0;
+  font-size: 13px;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+}
+
+/* --- 5. GRID TOMBOL --- */
+.button-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+button {
+  background: #4a90e2;
+  color: white;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+button:hover { background: #357abd; transform: translateY(-1px); }
+
+.settings-btn {
+  background: #f0f0f0 !important;
+  color: #555 !important;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.save-btn {
+  background: #28a745 !important;
+  width: 100%;
+  padding: 8px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+/* --- 6. SETTINGS INPUTS (FIX PATH TIDAK TERLIHAT) --- */
+#inputs-container {
+  max-height: 120px; /* Dibatasi agar tidak terlalu panjang */
+  overflow-y: auto; /* Muncul scroll jika lebih dari 3 baris */
+  padding-right: 5px;
+  margin-bottom: 10px;
+}
+
+.input-group {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px; /* Jarak antar baris diperkecil */
+}
+
+.input-group input {
+  flex: 1; /* Nama dan Path berbagi ruang sama rata */
+  min-width: 0;
+  font-size: 11px;
+  padding: 5px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.input-group input[type="text"] {
+  flex: 1; /* PENTING: Membuat kedua input membagi ruang secara adil */
+  min-width: 0; /* Mencegah elemen meluap */
+  font-size: 11px;
+  padding: 6px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  outline: none;
+}
+
+.input-group input:focus {
+  border-color: #4a90e2;
+}
+
+/* --- 7. OPTIONS (MUTE & AUTOSTART) --- */
+.settings-options {
+  margin: 5px 0; /* Margin diperkecil */
+  background: #f1f7ff;
+  padding: 8px; /* Padding lebih rapat sesuai gambar Anda */
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.settings-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #333;
+  cursor: pointer;
+}
+.settings-options input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+/* --- 8. UTILITY --- */
+.hidden { display: none !important; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translate(-50%, 15px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Scrollbar Style */
+#inputs-container::-webkit-scrollbar { width: 4px; }
+#inputs-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
