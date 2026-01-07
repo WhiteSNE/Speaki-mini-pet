@@ -1,53 +1,90 @@
-# 🐾 Speaki Desktop Pet (Electron Edition)
+# ✨ Speaki Mini Pet
 
-**Speaki** adalah aplikasi desktop pet interaktif berbasis **Electron.js**.  
-Dirancang untuk menemani pengguna di desktop dengan animasi halus, efek suara dinamis, serta fungsionalitas praktis sebagai **shortcut launcher aplikasi favorit**.
+[![HTML](https://img.shields.io/badge/Language-HTML-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![JavaScript](https://img.shields.io/badge/Language-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Electron](https://img.shields.io/badge/Framework-Electron-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![npm](https://img.shields.io/badge/Package_Manager-npm-CB3837?style=for-the-badge&logo=npm&logoColor=white)](https://www.npmjs.com/)
+
+> Speaki Mini Pet adalah aplikasi desktop virtual pet yang dibangun menggunakan Electron, HTML, CSS, dan JavaScript, yang bertujuan untuk menghadirkan teman digital ke desktop Anda.
 
 ---
 
 ## ✨ Fitur Utama
 
-### 🎞️ Animasi Sprite Presisi
-Speaki menggunakan sprite sheet **4 × 4 grid** dan teknik **anti-bleeding offset 1px** untuk memastikan setiap frame tetap tajam dan bersih saat transisi.
+*   **Aplikasi Desktop Virtual Pet:** Disediakan sebagai aplikasi desktop mandiri berkat Electron, memungkinkan Speaki hidup di latar belakang atau di jendela terpisah di perangkat Anda.
+*   **Antarmuka Pengguna Interaktif:** Menawarkan antarmuka visual yang menarik yang dibangun dengan HTML dan CSS, memberikan pengalaman pengguna yang menarik untuk berinteraksi dengan hewan peliharaan Anda.
+*   **Logika Perilaku Pet Inti:** Mengelola perilaku, interaksi, dan status hewan peliharaan virtual melalui JavaScript, memungkinkan fitur seperti makan, bermain, atau sekadar menampilkan status hewan peliharaan.
+*   **Representasi Visual yang Unik:** Menampilkan representasi visual Speaki melalui aset gambar (`speaki.png`), memberikan identitas yang berbeda dan karakter yang menawan untuk hewan peliharaan Anda.
 
-### 🔊 Sistem Suara Terintegrasi (SFX)
-Efek suara otomatis terpicu berdasarkan status pet:
+## 🛠️ Tumpukan Teknologi
 
-- **Walking**: Suara langkah kaki berulang (loop)
-- **Idle**: Suara napas / santai (loop)
-- **Dragging**: Efek suara *yapping* saat pet diangkat
-- **Tapped**: Kombinasi suara unik saat pet diklik
+| Kategori         | Teknologi   | Catatan                                                               |
+| :--------------- | :---------- | :-------------------------------------------------------------------- |
+| Framework Aplikasi | Electron    | Untuk membangun aplikasi desktop lintas platform.                     |
+| Markup           | HTML        | Struktur dasar antarmuka pengguna aplikasi.                           |
+| Scripting Klien  | JavaScript  | Mengimplementasikan logika dan interaktivitas hewan peliharaan.       |
+| Styling          | CSS         | Untuk gaya dan tata letak visual aplikasi.                            |
+| Manajer Paket    | npm         | Mengelola dependensi dan skrip proyek.                                |
 
-### 🚀 Shortcut Launcher
-Pet dapat menjalankan hingga **4 aplikasi favorit**, misalnya:
-- Chrome
-- VS Code
-- Game
+## 🏛️ Tinjauan Arsitektur
 
-Langsung melalui menu interaktif pet.
+Speaki Mini Pet dirancang sebagai aplikasi desktop menggunakan **Electron**. Arsitektur ini memungkinkan pengembangan aplikasi desktop menggunakan teknologi web standar (HTML, CSS, JavaScript). Aplikasi ini kemungkinan besar terdiri dari:
 
-### 🖱️ Interaksi Mouse Dinamis
-- **Drag & Drop**: Pindahkan pet ke posisi mana pun di layar  
-- **Click-Through**: Area transparan sekitar pet tidak menghalangi klik pada jendela di belakangnya
+*   **Main Process:** Sebuah proses Node.js yang mengelola siklus hidup aplikasi, berinteraksi dengan sistem operasi, dan membuat jendela browser.
+*   **Renderer Process:** Setiap jendela aplikasi adalah instans Chromium, merender antarmuka pengguna menggunakan HTML, CSS, dan JavaScript. Logika inti hewan peliharaan dan interaksi pengguna akan berjalan di sini.
 
-### ⚙️ Pengaturan Lanjut
-- **Autostart**: Jalankan aplikasi saat Windows mulai  
-- **Global Mute**: Mematikan seluruh suara dengan satu centang  
-- **Auto-Chatter**: Balon kata muncul acak dengan pesan menarik
+Pendekatan ini menyatukan kekuatan pengembangan web dengan kemampuan aplikasi desktop asli, memungkinkan pengalaman pengguna yang responsif dan familiar.
 
----
+## 🚀 Memulai
 
-## 🛠️ Instalasi & Persiapan
+Ikuti langkah-langkah ini untuk menjalankan Speaki Mini Pet di lingkungan pengembangan lokal Anda.
 
-### 📌 Prasyarat
-- Node.js (LTS direkomendasikan)
-- npm (biasanya sudah terinstal bersama Node.js)
+### Prasyarat
 
-### 🧩 Cara Menginstal
-1. **Clone atau simpan semua file proyek** ke dalam satu folder.
-2. Buka **Terminal / Command Prompt** di folder tersebut.
-3. Instal dependensi Electron:
+Pastikan Anda telah menginstal yang berikut:
 
-```bash
-npm install electron --save-dev
+*   Node.js (bersama dengan npm)
 
+### Instalasi
+
+1.  **Kloning repositori:**
+
+    ```bash
+    git clone https://github.com/WhiteSNE/Speaki-mini-pet.git
+    cd Speaki-mini-pet
+    ```
+
+2.  **Instal dependensi:**
+
+    ```bash
+    npm install
+    ```
+
+3.  **Jalankan aplikasi:**
+
+    ```bash
+    npm start
+    ```
+
+    Ini akan meluncurkan jendela aplikasi Electron Speaki Mini Pet.
+
+## 📂 Struktur File
+
+```
+/
+├── .gitignore
+├── index.html
+├── main.js
+├── package-lock.json
+├── package.json
+├── readme.md
+├── speaki.png
+└── style.css
+```
+
+*   `/`: Direktori root proyek.
+*   `index.html`: File HTML utama yang mendefinisikan struktur antarmuka pengguna aplikasi.
+*   `main.js`: File JavaScript utama yang berisi logika inti aplikasi Electron (proses utama) dan/atau logika perilaku hewan peliharaan.
+*   `style.css`: File CSS untuk mengatur gaya dan tampilan aplikasi.
+*   `speaki.png`: Aset gambar untuk representasi visual hewan peliharaan Speaki.
+*   `package.json`: Berisi metadata proyek dan daftar dependensi.
